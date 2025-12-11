@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 세계 문화 탐험! (업그레이드)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (귀여운 한글 폰트 'Jua') -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 기본 설정 */
+        body {
+            font-family: 'Jua', sans-serif;
+            background: linear-gradient(180deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" style="fill:none;stroke:black;stroke-width:2"><text y="20" font-size="20">✈️</text></svg>'), auto; /* 비행기 커서 */
+        }
+
+        /* 1. 마우스 별가루 효과 */
+        .star-trail {
+            position: absolute;
+            pointer-events: none;
+            animation: fadeOut 1s linear forwards;
+            font-size: 20px;
+            z-index: 50;
+        }
+
+        @keyframes fadeOut {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(20px) scale(0) rotate(180deg); opacity: 0; }
+        }
+
+        /* 2. 배경 아이템 둥실둥실 애니메이션 */
+        .floating-item {
+            position: absolute;
+            user-select: none;
+            pointer-events: none;
+            z-index: 0;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        /* 3. 무지개 텍스트 효과 */
+        .rainbow-text {
+            background: linear-gradient(to right, #ff0000, #ff7f00, #cccc00, #008000, #0000ff, #4b0082, #9400d3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rainbow 5s ease infinite;
+            background-size: 400% 100%;
+        }
+
+        @keyframes rainbow {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* 4. 카드 디자인 및 효과 */
+        .country-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 통통 튀는 느낌 */
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid white;
+            position: relative;
+        }
+
+        .country-card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 15px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* 테이프 붙인 느낌 */
+        }
+
+        .country-card:hover {
+            transform: translateY(-15px) scale(1.05) rotate(0deg) !important; /* 호버시 정방향 */
+            box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            border-color: #FFD700;
+            z-index: 20;
+        }
+
+        .country-card:hover .flag-emoji {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        /* 버튼 젤리 효과 */
+        .jelly-btn {
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .jelly-btn:active {
+            transform: scale(0.9);
+        }
+
+        .jelly-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        
+        .jelly-btn:hover::after {
+            left: 100%;
+        }
+
+        /* 5. 등장 애니메이션 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5) translateY(50px); }
+            70% { transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- 배경 장식들이 떠다니는 공간 -->
+    <div id="background-decoration" class="fixed inset-0 pointer-events-none overflow-hidden h-full w-full"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- 헤더 -->
+        <header class="text-center mb-16 relative">
+            <div class="inline-block animate-bounce duration-[2000ms]">
+                <span class="text-7xl filter drop-shadow-lg">🌍</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-bold mt-4 mb-2 drop-shadow-sm rainbow-text pb-2">
+                신나는 세계 문화 탐험
+            </h1>
+            
+            <div class="bg-white/80 inline-block px-8 py-3 rounded-full shadow-lg backdrop-blur-sm border-4 border-yellow-300 transform -rotate-1 hover:rotate-1 transition-transform duration-300">
+                <p class="text-xl md:text-2xl text-slate-700 font-bold">
+                    👇 가고 싶은 나라의 국기를 눌러봐요! 👇
+                </p>
+            </div>
+        </header>
+
+        <!-- 카드 그리드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 pb-20" id="card-grid">
+            <!-- JS로 카드가 생성됩니다 -->
+        </div>
+
+        <!-- 푸터 -->
+        <footer class="text-center text-white/90 font-bold text-xl pb-10 drop-shadow-md">
+            🏫 3학년 친구들! 오늘도 즐거운 여행 되세요! 🎒
+        </footer>
+    </div>
+
+    <script>
+        // 1. 나라별 데이터
+        const countries = [
+            { name: "베트남", flag: "🇻🇳", bg: "from-red-100 to-red-50", btn: "bg-red-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000023" },
+            { name: "몽골", flag: "🇲🇳", bg: "from-blue-100 to-blue-50", btn: "bg-blue-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000017" },
+            { name: "태국", flag: "🇹🇭", bg: "from-purple-100 to-purple-50", btn: "bg-purple-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000079" },
+            { name: "인도", flag: "🇮🇳", bg: "from-orange-100 to-orange-50", btn: "bg-orange-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000071" },
+            { name: "일본", flag: "🇯🇵", bg: "from-rose-50 to-white", btn: "bg-rose-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000064" },
+            { name: "중국", flag: "🇨🇳", bg: "from-yellow-100 to-yellow-50", btn: "bg-yellow-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000057" },
+            { name: "대한민국", flag: "🇰🇷", bg: "from-gray-100 to-gray-50", btn: "bg-indigo-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000050" },
+            { name: "인도네시아", flag: "🇮🇩", bg: "from-red-100 to-white", btn: "bg-red-600", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000043" },
+            { name: "우즈벡", flag: "🇺🇿", bg: "from-teal-100 to-teal-50", btn: "bg-teal-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000036" },
+            { name: "필리핀", flag: "🇵🇭", bg: "from-sky-100 to-sky-50", btn: "bg-sky-500", link: "https://www.nfm.go.kr/kids/user/content.do?pageId=PAGE_000000000000029" },
+        ];
+
+        const grid = document.getElementById('card-grid');
+
+        // 2. 카드 생성 로직
+        countries.forEach((country, idx) => {
+            const card = document.createElement('div');
+            
+            // 랜덤 회전 각도 (-3도 ~ 3도)로 자연스러운 느낌 주기
+            const randomRotate = (Math.random() * 6 - 3).toFixed(1);
+            
+            card.className = `country-card flex flex-col items-center justify-between p-6 rounded-3xl shadow-xl bg-gradient-to-b ${country.bg} h-72 cursor-pointer group`;
+            card.style.transform = `rotate(${randomRotate}deg)`;
+            card.style.animation = `popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards`;
+            card.style.animationDelay = `${idx * 0.1}s`; // 순차적으로 등장
+
+            card.innerHTML = `
+                <div class="bg-white/60 w-24 h-24 rounded-full flex items-center justify-center shadow-inner mb-2 group-hover:scale-110 transition-transform duration-300">
+                    <span class="text-6xl flag-emoji transition-transform duration-300 filter drop-shadow-md">${country.flag}</span>
+                </div>
+                
+                <h2 class="text-3xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors bg-white/50 px-4 rounded-full">
+                    ${country.name}
+                </h2>
+                
+                <a href="${country.link}" target="_blank" 
+                   class="jelly-btn w-full py-3 rounded-2xl text-white font-bold text-xl text-center ${country.btn} shadow-[0_4px_0_rgba(0,0,0,0.2)] hover:shadow-[0_6px_0_rgba(0,0,0,0.2)] hover:-translate-y-1">
+                   탐험 떠나기 🚀
+                </a>
+            `;
+            
+            grid.appendChild(card);
+        });
+
+        // 3. 배경 꾸미기 (구름, 비행기, 열기구)
+        const bgContainer = document.getElementById('background-decoration');
+        const items = ['☁️', '☁️', '☁️', '✈️', '🎈', '🕊️', '🪁'];
+
+        function createFloatingObject() {
+            const el = document.createElement('div');
+            const item = items[Math.floor(Math.random() * items.length)];
+            
+            el.textContent = item;
+            el.classList.add('floating-item');
+            
+            // 랜덤 스타일
+            const size = Math.random() * 40 + 30; // 30px ~ 70px
+            const startY = Math.random() * 100;
+            const duration = Math.random() * 20 + 15; // 15s ~ 35s
+            
+            el.style.fontSize = `${size}px`;
+            el.style.top = `${startY}vh`;
+            el.style.opacity = Math.random() * 0.5 + 0.3;
+            el.style.left = '-100px';
+            
+            // 애니메이션 정의
+            el.animate([
+                { transform: `translateX(-100px) translateY(0px)` },
+                { transform: `translateX(100vw) translateY(${Math.random() * 100 - 50}px)` }
+            ], {
+                duration: duration * 1000,
+                iterations: Infinity,
+                easing: 'linear'
+            });
+
+            bgContainer.appendChild(el);
+        }
+
+        // 초기 배경 아이템 생성
+        for(let i=0; i<12; i++) {
+            createFloatingObject();
+            // 랜덤한 위치에서 시작하도록 애니메이션 오프셋 조정 (단순화를 위해 여기서는 새로 생성된 요소가 왼쪽에서 시작)
+            // 실제 느낌을 위해 몇 개는 화면 중간에 배치
+            const el = bgContainer.lastChild;
+            el.style.left = `${Math.random() * 100}vw`;
+        }
+
+        // 4. 마우스 별가루 효과 (Magic Mouse)
+        const colors = ['#FFD700', '#FF69B4', '#00BFFF', '#32CD32'];
+        let throttle = false;
+
+        document.addEventListener('mousemove', (e) => {
+            if (throttle) return;
+            throttle = true;
+            setTimeout(() => throttle = false, 50); // 성능을 위해 생성 빈도 조절
+
+            const star = document.createElement('div');
+            star.className = 'star-trail';
+            star.textContent = ['✨', '⭐', '💫'][Math.floor(Math.random() * 3)];
+            star.style.left = `${e.pageX}px`;
+            star.style.top = `${e.pageY}px`;
+            star.style.color = colors[Math.floor(Math.random() * colors.length)];
+            
+            // 약간의 랜덤 위치
+            const randomX = (Math.random() - 0.5) * 20;
+            const randomY = (Math.random() - 0.5) * 20;
+            star.style.transform = `translate(${randomX}px, ${randomY}px)`;
+
+            document.body.appendChild(star);
+
+            // 애니메이션 끝나면 제거
+            setTimeout(() => {
+                star.remove();
+            }, 1000);
+        });
+
+    </script>
+</body>
+</html>
